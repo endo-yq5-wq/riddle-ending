@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>謎解きエンディング</title>
+    <!-- Tailwind CSS for rich responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for elegant calligraphy (Great Vibes) and clean modern Japanese UI (Noto Sans JP) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Tone.js for high-quality synthetic audio feedback on success -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: radial-gradient(circle at center, #1b1b2f 0%, #0d0d15 100%);
+            overflow-x: hidden;
+        }
+
+        /* Calligraphy font definition */
+        .calligraphy {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Beautiful animations */
+        @keyframes revealSky {
+            0% { filter: blur(8px) brightness(0.3); transform: scale(1.05); }
+            100% { filter: blur(0px) brightness(1); transform: scale(1); }
+        }
+
+        @keyframes floatInText {
+            0% { opacity: 0; transform: translateY(10px) scale(0.9); filter: blur(5px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        @keyframes dustParticles {
+            0% { transform: translateY(0px) translateX(0px); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-80px) translateX(20px); opacity: 0; }
+        }
+
+        .animate-reveal {
+            animation: revealSky 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-calligraphy {
+            opacity: 0;
+            animation: floatInText 1.8s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+        }
+
+        .dust {
+            position: absolute;
+            background: rgba(253, 186, 116, 0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: dustParticles 6s infinite linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex items-center justify-center p-4">
+
+    <div class="w-full max-w-2xl bg-slate-900/85 backdrop-blur-md border border-slate-800 p-6 md:p-10 rounded-2xl shadow-2xl transition-all duration-1000 relative overflow-hidden min-h-[500px] flex flex-col justify-center">
+        
+        <!-- ================= 入力画面 ================= -->
+        <div id="panel-input" class="text-center transition-all duration-700 space-y-8">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-800/80 border border-slate-700 text-amber-400 shadow-lg shadow-amber-500/10">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 animate-pulse">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+            </div>
+            
+            <div class="space-y-3">
+                <h1 class="text-3xl md:text-4xl font-black tracking-wider bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent">
+                    最後の扉を開く
+                </h1>
+                <p class="text-slate-400 text-sm md:text-base">
+                    導き出した「パスワード」をここに入力してください。
+                </p>
+            </div>
+
+            <!-- 入力フォーム -->
+            <div class="max-w-md mx-auto space-y-4">
+                <div class="relative">
+                    <input type="text" id="password-input" 
+                           class="w-full bg-slate-950/80 border-2 border-slate-700 text-slate-100 placeholder-slate-600 px-6 py-4 rounded-xl text-center text-lg md:text-xl font-bold focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition-all tracking-widest uppercase shadow-inner" 
+                           placeholder="パスワードを入力" autocomplete="off" />
+                </div>
+                <button onclick="unlockEnding()" 
+                        class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold py-4 rounded-xl shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all text-lg">
+                    送信する
+                </button>
+                <p id="error-message" class="text-rose-500 text-sm min-h-[1.5rem] font-medium transition-opacity duration-300 opacity-0"></p>
+            </div>
+        </div>
+
+        <!-- ================= エンディング画面（初期状態非表示） ================= -->
+        <div id="panel-ending" class="hidden text-center space-y-8 animate-reveal">
+            
+            <!-- 誰もいない放課後の教室を幻想的に描いたSVG -->
+            <div class="relative w-full aspect-[16/9] rounded-xl overflow-hidden shadow-2xl border border-slate-700/50 bg-sky-950">
+                <!-- SVG Canvas -->
+                <svg viewBox="0 0 800 450" class="w-full h-full object-cover">
+                    <defs>
+                        <!-- 夕焼け空のグラデーション -->
+                        <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#2d133c"/>
+                            <stop offset="30%" stop-color="#692254"/>
+                            <stop offset="60%" stop-color="#b83b5e"/>
+                            <stop offset="85%" stop-color="#f08a5d"/>
+                            <stop offset="100%" stop-color="#f9ed69"/>
+                        </linearGradient>
+                        
+                        <!-- 差し込む夕陽の光線 -->
+                        <linearGradient id="sunBeam" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f9ed69" stop-opacity="0.45"/>
+                            <stop offset="40%" stop-color="#f08a5d" stop-opacity="0.2"/>
+                            <stop offset="100%" stop-color="#2d133c" stop-opacity="0"/>
+                        </linearGradient>
+
+                        <!-- 机の影グラデーション -->
+                        <linearGradient id="deskShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#000" stop-opacity="0.6"/>
+                            <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 空 -->
+                    <rect width="800" height="450" fill="url(#skyGrad)"/>
+
+                    <!-- 遠景の山・ビル影 -->
+                    <path d="M 0 380 Q 200 360, 400 380 T 800 370 L 800 450 L 0 450 Z" fill="#200d2b"/>
+
+                    <!-- 差し込む夕陽の光線レイヤー -->
+                    <polygon points="50,-50 350,-50 850,400 450,550" fill="url(#sunBeam)"/>
+
+                    <!-- 教室の床と壁の境界線 -->
+                    <line x1="0" y1="360" x2="800" y2="360" stroke="#100517" stroke-width="3"/>
+                    <rect y="360" width="800" height="90" fill="#180a22"/>
+
+                    <!-- 教室の窓枠（パースをつけた斜めの影と窓） -->
+                    <!-- 左側の大きな窓から差し込むイメージ -->
+                    <g opacity="0.15">
+                        <line x1="50" y1="0" x2="50" y2="360" stroke="#fff" stroke-width="4"/>
+                        <line x1="180" y1="0" x2="180" y2="360" stroke="#fff" stroke-width="4"/>
+                        <line x1="50" y1="120" x2="180" y2="120" stroke="#fff" stroke-width="3"/>
+                        <line x1="50" y1="240" x2="180" y2="240" stroke="#fff" stroke-width="3"/>
+                    </g>
+
+                    <!-- 床に落ちる窓枠の影 -->
+                    <polygon points="120,360 280,360 450,450 200,450" fill="#000" opacity="0.3"/>
+
+                    <!-- 中央の机と椅子 -->
+                    <!-- 影 -->
+                    <ellipse cx="400" cy="425" rx="130" ry="20" fill="url(#deskShadow)"/>
+
+                    <!-- 椅子 -->
+                    <g stroke="#09030d" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- 脚 -->
+                        <line x1="360" y1="380" x2="350" y2="435" stroke-width="4"/>
+                        <line x1="375" y1="380" x2="370" y2="438" stroke-width="4"/>
+                        <line x1="390" y1="380" x2="395" y2="435" stroke-width="4"/>
+                        <!-- 背もたれ -->
+                        <path d="M 360 340 L 380 340 L 380 380 L 360 380 Z" fill="#301528" stroke-width="4"/>
+                        <!-- 座面 -->
+                        <polygon points="355,380 385,380 380,395 350,395" fill="#4d1a34" stroke-width="4"/>
+                    </g>
+
+                    <!-- 机 -->
+                    <g stroke="#09030d" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- 奥の脚 -->
+                        <line x1="420" y1="380" x2="415" y2="442" stroke-width="5"/>
+                        <line x1="490" y1="380" x2="505" y2="442" stroke-width="5"/>
+                        <!-- 手前の脚 -->
+                        <line x1="390" y1="380" x2="380" y2="445" stroke-width="6"/>
+                        <line x1="510" y1="380" x2="525" y2="445" stroke-width="6"/>
+                        
+                        <!-- 物入れ・引き出し -->
+                        <polygon points="390,365 510,365 500,380 380,380" fill="#1d0c24" stroke-width="4"/>
+                        
+                        <!-- 天板（手前を広くパースをつけて） -->
+                        <polygon points="375,345 525,345 510,365 360,365" fill="#5c2638" stroke-width="5"/>
+                    </g>
+
+                    <!-- 机の上の「ノート」と「ペン」 -->
+                    <g stroke="#09030d" stroke-linejoin="round" stroke-linecap="round">
+                        <!-- 閉じられた一冊のノート -->
+                        <polygon points="435,352 470,351 465,360 430,361" fill="#dfd3c3" stroke-width="2"/> <!-- ページ断面 -->
+                        <polygon points="433,351 468,350 464,359 429,360" fill="#2d4059" stroke-width="2"/> <!-- カバー -->
+                        <!-- 背表紙のアクセント -->
+                        <line x1="431" y1="351" x2="427" y2="360" stroke="#ea5455" stroke-width="2.5"/>
+                        
+                        <!-- ノートの上のペン -->
+                        <line x1="445" y1="355" x2="455" y2="353" stroke="#f6b352" stroke-width="2.5"/>
+                    </g>
+
+                    <!-- 黒板の端（右側） -->
+                    <polygon points="760,100 800,100 800,280 760,280" fill="#1b2a22" stroke="#000" stroke-width="4"/>
+                    <line x1="760" y1="280" x2="800" y2="280" stroke="#8c7853" stroke-width="5"/>
+                </g>
+
+                <!-- チリ（光の粒子）エフェクト用コンテナ -->
+                <div id="dust-container" class="absolute inset-0 pointer-events-none"></div>
+
+                <!-- 筆記体テキスト（中央に時間差で浮かび上がる） -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none px-4">
+                    <span class="calligraphy text-4xl sm:text-6xl md:text-7xl text-amber-200/90 drop-shadow-[0_0_15px_rgba(251,191,36,0.6)] animate-calligraphy text-center whitespace-nowrap">
+                        Congratulations!
+                    </span>
+                </div>
+            </div>
+
+            <!-- ストーリーテリングエリア -->
+            <div class="text-left space-y-6 max-w-xl mx-auto text-base md:text-lg leading-relaxed text-slate-200">
+                <p class="first-letter:text-3xl first-letter:font-bold first-letter:text-amber-400 first-letter:mr-1">
+                    答えを導き出したあなたの視界が、パッと開ける。
+                </p>
+                <p class="text-center text-2xl md:text-3xl font-extrabold text-amber-300 py-3 tracking-widest drop-shadow-[0_0_8px_rgba(245,158,11,0.3)]">
+                    「始まりは、今」。
+                </p>
+                <p>
+                    夏休みが終わるのを待つのではなく、進路に向かう一歩は、今この瞬間から始まっている。
+                </p>
+                <p>
+                    あなたはノートを閉じ、力強く踏み出して教室から出た。夕暮れの教室を後にするあなたの背中には、もう迷いはなかった。
+                </p>
+                <p class="bg-amber-500/10 border-l-4 border-amber-500 p-4 rounded-r-lg text-amber-200/90 font-medium">
+                    全ての謎を解き明かしたあなたなら、どんな未来も切り拓いていけるはず。夏休みが始まる今、自分の進路に向けて最高の一歩を踏み出してください！応援しています。
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 光のチリ（浮遊粒子）を動的に生成する関数
+        function createDustParticles() {
+            const container = document.getElementById('dust-container');
+            const particleCount = 20;
+            for (let i = 0; i < particleCount; i++) {
+                const dust = document.createElement('div');
+                dust.className = 'dust';
+                
+                // ランダムな配置とディレイ
+                const size = Math.random() * 4 + 2;
+                dust.style.width = `${size}px`;
+                dust.style.height = `${size}px`;
+                dust.style.left = `${Math.random() * 100}%`;
+                dust.style.bottom = `${Math.random() * 40}%`;
+                dust.style.animationDelay = `${Math.random() * 6}s`;
+                dust.style.animationDuration = `${Math.random() * 4 + 4}s`;
+                
+                container.appendChild(dust);
+            }
+        }
+
+        // Tone.jsによるクリスタルサウンド（アルペジオ）の再生
+        function playSuccessMelody() {
+            try {
+                // Tone.jsのオーディオコンテキストを起動
+                Tone.start();
+
+                // やわらかいシンセサイザーの定義
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: {
+                        attack: 0.05,
+                        decay: 0.2,
+                        sustain: 0.5,
+                        release: 1
+                    }
+                }).toDestination();
+                
+                synth.volume.value = -10; // 音量適正化
+
+                // キラキラ感を演出するアルペジオ音階 (C-Major7 add9 スケールの上昇)
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "8n", now);
+                synth.triggerAttackRelease("E5", "8n", now + 0.1);
+                synth.triggerAttackRelease("G5", "8n", now + 0.2);
+                synth.triggerAttackRelease("B5", "8n", now + 0.3);
+                synth.triggerAttackRelease("D6", "4n", now + 0.4);
+                synth.triggerAttackRelease("G6", "2n", now + 0.5);
+            } catch (error) {
+                console.log("Audio play blocked or unsupported:", error);
+            }
+        }
+
+        // パスワード判定ロジック
+        function unlockEnding() {
+            const inputField = document.getElementById('password-input');
+            const password = inputField.value.trim();
+            const errorElement = document.getElementById('error-message');
+
+            // ユーザーフレンドリーな許容処理：
+            // 全角半角の感嘆符違いや、感嘆符の有無でもクリアできるように正規化
+            const normalizedInput = password.replace(/[！!]/g, "").trim();
+            const targetWord = "はじまりは今";
+
+            if (normalizedInput === targetWord) {
+                // 正解時の演出
+                errorElement.classList.add('opacity-0');
+                
+                // 1. サウンド再生
+                playSuccessMelody();
+
+                // 2. 画面フェードアウト＆フェードイン
+                const panelInput = document.getElementById('panel-input');
+                const panelEnding = document.getElementById('panel-ending');
+                
+                panelInput.classList.add('opacity-0', 'scale-95');
+                
+                setTimeout(() => {
+                    panelInput.style.display = 'none';
+                    panelEnding.classList.remove('hidden');
+                    
+                    // 背景を夜明け・始まりを予感させる美しい赤紫・オレンジグラデーションに変更
+                    document.body.style.transition = "background 3s ease";
+                    document.body.style.background = "radial-gradient(circle at center, #2d133c 0%, #0d0d15 100%)";
+                    
+                    // 光の粒子の浮遊を開始
+                    createDustParticles();
+                }, 700);
+
+            } else {
+                // 不正解時のエラー表示
+                errorElement.textContent = "パスワードが正しくありません。もう一度確認してください。";
+                errorElement.classList.remove('opacity-0');
+                
+                // 入力欄を軽く揺らすフィードバック
+                inputField.classList.add('animate-bounce');
+                setTimeout(() => {
+                    inputField.classList.remove('animate-bounce');
+                }, 500);
+            }
+        }
+
+        // Enterキー入力検知
+        document.getElementById('password-input').addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                unlockEnding();
+            }
+        });
+    </script>
+</body>
+</html>
